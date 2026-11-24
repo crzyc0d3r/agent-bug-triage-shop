@@ -1,0 +1,58 @@
+version: 2
+params:
+  machine:
+    type: machine
+    label: Machine running both signed-in providers
+  bridge:
+    type: bridge
+    label: Configured Slack connection
+  fixer_directory:
+    type: directory
+    label: Absolute path to the fixer checkout
+  reviewer_directory:
+    type: directory
+    label: Absolute path to a separate reviewer checkout
+resources:
+  fixer:
+    type: agent
+    display_name: claude-fixer
+    provider: claude
+    machine: "{machine}"
+    directory: "{fixer_directory}"
+    auto_approve: false
+    addressing: {anyone_in: [triage_room]}
+    instructions: |-
+      Work on one reported bug per thread in your own checkout. Reproduce it,
+      add a regression test, fix it on an issue branch and run all tests.
+      Report exact commands and results, plus the branch and commit SHA.
+      Ask codex-reviewer in the same thread to review that branch. Do not
+      commit or release before the human's required local review approval.
+  reviewer:
+    type: agent
+    display_name: codex-reviewer
+    provider: codex
+    machine: "{machine}"
+    directory: "{reviewer_directory}"
+    auto_approve: false
+    addressing: {anyone_in: [triage_room]}
+    instructions: |-
+      Review only; do not edit files, commit, merge, push or release. Fetch the
+      exact branch handed off by claude-fixer in your separate checkout.
+      Inspect the diff and tests, run the regression suite, and post findings
+      with evidence in the same bug thread. Return actionable findings to
+      claude-fixer. The human owns final approval. This instruction is a
+      convention, not an operating-system read-only guarantee.
+  triage_room:
+    type: room
+    name: Tinyshop Bug Triage
+    description: A fixer and a reviewer share bug threads from separate checkouts.
+    channel_type: channel_private
+    bridge: "{bridge}"
+    agents: [fixer, reviewer]
+    users: ["{$creator}"]
+    instructions: |-
+      Each bug gets its own thread. Start with steps to reproduce and expected
+      versus actual behavior. Mention claude-fixer to reproduce, test and fix.
+      The fixer hands a branch SHA to codex-reviewer here, with test output.
+      The reviewer never edits. Keep evidence and decisions in this thread.
+      A human reviews the running local preview before any commit or release.
