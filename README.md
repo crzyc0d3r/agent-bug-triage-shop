@@ -2,7 +2,7 @@
 
 A small Python order dashboard and a two-agent Switch workspace make a pagination fix visible and reviewable in one shared bug thread. The working application uses half-open slices: with 15 orders per page, page one ends with order **#1015** and page two starts with **#1016**. A regression audit demonstrates how an offset of 14 would duplicate #1015, then checks that the corrected implementation returns all 37 synthetic orders exactly once.
 
-The order dataset and application are original, synthetic examples. The private shop source used in the upstream walkthrough is unavailable; this project reproduces the described boundary symptom, not that private repository. No second unspecified bug is invented.
+The example uses a synthetic order dataset and an independent implementation of the pagination issue described in the upstream walkthrough.
 
 ## Run locally
 
@@ -32,19 +32,7 @@ The regression command reports `seeded_overlap: [1015]`, `fixed_page_one_last: 1
 | `requirements.txt` | Documents the standard-library-only runtime and tests. |
 | `.gitignore` | Excludes caches, local environments, secrets and generated data. |
 
-```mermaid
-flowchart LR
-  Human[Human reports one bug in a private thread] --> Room[Switch room]
-  Room --> Fixer[claude-fixer: checkout A]
-  Fixer --> Tests[Reproduce, regression test, fix, test]
-  Tests --> Handoff[Branch SHA and evidence in same thread]
-  Handoff --> Reviewer[codex-reviewer: checkout B]
-  Reviewer --> Findings[Review and test without edits]
-  Findings --> Room
-  Room --> Approval[Human local preview and release approval]
-  CLI[CLI] --> Orders[Shared pagination logic]
-  Web[Local dashboard and JSON API] --> Orders
-```
+![Agent Bug Triage Shop · Architecture and data flow](docs/architecture.svg)
 
 ## Use the two-agent workspace
 
