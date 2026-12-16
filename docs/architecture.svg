@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1180" height="847" viewBox="0 0 1180 847" role="img" aria-labelledby="title description">
+  <title id="title">Agent Bug Triage Shop · Architecture and data flow</title>
+  <desc id="description">Human reports one bug in a private thread → Switch room. Switch room → claude-fixer: checkout A. claude-fixer: checkout A → Reproduce, regression test, fix, test. Reproduce, regression test, fix, test → Branch SHA and evidence in same thread. Branch SHA and evidence in same thread → codex-reviewer: checkout B. codex-reviewer: checkout B → Review and test without edits. Review and test without edits → Switch room. Switch room → Human local preview and release approval. CLI → Shared pagination logic. Local dashboard and JSON API → Shared pagination logic.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-bars" class="glyph"><path d="M7 5v36h36M15 32v-9m11 9V9m11 23V17" stroke-width="4"/></g>
+    <g id="i-branch" class="glyph"><circle cx="12" cy="8" r="5"/><circle cx="12" cy="40" r="5"/><circle cx="36" cy="8" r="5"/><path d="M12 13v22m24-22c0 21-24 3-24 22"/></g>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-code" class="glyph"><path d="M14 12 3 24l11 12m20-24 11 12-11 12M29 6 19 42"/></g>
+    <g id="i-eye" class="glyph"><path d="M2 24Q24-8 46 24 24 56 2 24Z"/><circle cx="24" cy="24" r="8"/></g>
+    <g id="i-pen" class="glyph"><path d="M6 42l3-13L35 3l10 10-26 26-13 3ZM28 10l10 10M9 29l10 10M26 43h17"/></g>
+    <g id="i-shield" class="glyph"><path d="M24 3 6 10v10q0 15 18 25 18-10 18-25V10zM15 23l6 6 12-13"/></g>
+    <g id="i-stack" class="glyph"><path d="M3 14 24 4l21 10-21 10ZM3 24l21 10 21-10M3 34l21 10 21-10"/></g>
+    <g id="i-tune" class="glyph"><path d="M5 10h21m10 0h7M5 24h7m10 0h21M5 38h19m10 0h9"/><circle cx="31" cy="10" r="5"/><circle cx="17" cy="24" r="5"/><circle cx="29" cy="38" r="5"/></g>
+  </defs>
+  <rect x="1" y="1" width="1178" height="845" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M461,76.34 C461,86.06 461,96.66 461,106.81" class="edge-bg"/><path d="M461,76.34 C461,86.06 461,96.66 461,106.81" class="edge"/><polygon class="arrow" points="464.6,106.5 461,116.8 457.39,106.5"/></g>
+    <g class="gray"><path d="M368.59,189.42 C331.03,203.01 287.41,218.78 248.6,232.82" class="edge-bg"/><path d="M368.59,189.42 C331.03,203.01 287.41,218.78 248.6,232.82" class="edge"/><polygon class="arrow" points="249.97,236.15 239.06,236.27 247.52,229.37"/></g>
+    <g class="gray"><path d="M187.43,306.47 C203.75,318.77 222.53,332.91 240.05,346.1" class="edge-bg"/><path d="M187.43,306.47 C203.75,318.77 222.53,332.91 240.05,346.1" class="edge"/><polygon class="arrow" points="242.15,343.17 248.2,352.24 237.81,348.93"/></g>
+    <g class="gray"><path d="M326.09,431.34 C333.09,441.75 340.8,453.22 348.18,464.19" class="edge-bg"/><path d="M326.09,431.34 C333.09,441.75 340.8,453.22 348.18,464.19" class="edge"/><polygon class="arrow" points="351.05,461.99 353.8,472.55 345.06,466.01"/></g>
+    <g class="gray"><path d="M393.55,552.34 C396.86,562.2 400.49,573 404,583.43" class="edge-bg"/><path d="M393.55,552.34 C396.86,562.2 400.49,573 404,583.43" class="edge"/><polygon class="arrow" points="407.38,582.18 407.24,593.09 400.54,584.48"/></g>
+    <g class="gray"><path d="M450.8,673.34 C459.29,683.98 468.65,695.71 477.58,706.89" class="edge-bg"/><path d="M450.8,673.34 C459.29,683.98 468.65,695.71 477.58,706.89" class="edge"/><polygon class="arrow" points="480.24,704.45 483.85,714.75 474.61,708.95"/></g>
+    <g class="gray"><path d="M552.89,717.91 C592.86,673.59 651,595.33 651,515.01 651,392.01 651,392.01 651,392.01 651,320.69 666.09,290.83 623,234 608.57,214.98 588.31,200.36 566.98,189.21" class="edge-bg"/><path d="M552.89,717.91 C592.86,673.59 651,595.33 651,515.01 651,392.01 651,392.01 651,392.01 651,320.69 666.09,290.83 623,234 608.57,214.98 588.31,200.36 566.98,189.21" class="edge"/><polygon class="arrow" points="565.54,192.52 557.87,184.77 568.71,186.04"/></g>
+    <g class="gray"><path d="M461,189.27 C461,198.74 461,209.28 461,219.56" class="edge-bg"/><path d="M461,189.27 C461,198.74 461,209.28 461,219.56" class="edge"/><polygon class="arrow" points="464.6,219.54 461,229.84 457.39,219.54"/></g>
+    <g class="gray"><path d="M755.6,72.27 C769.48,84.55 785.4,98.63 800.07,111.6" class="edge-bg"/><path d="M755.6,72.27 C769.48,84.55 785.4,98.63 800.07,111.6" class="edge"/><polygon class="arrow" points="802.21,108.69 807.53,118.21 797.43,114.09"/></g>
+    <g class="gray"><path d="M932.42,76.34 C920.27,87.51 906.87,99.84 894.39,111.33" class="edge-bg"/><path d="M932.42,76.34 C920.27,87.51 906.87,99.84 894.39,111.33" class="edge"/><polygon class="arrow" points="897.08,113.75 887.06,118.07 892.2,108.44"/></g>
+    <g class="ink"><rect class="node" x="308" y="0.01" width="306" height="76" rx="14"/><circle class="well" cx="339" cy="38.01" r="20"/><use xlink:href="#i-bars" transform="translate(325.8,24.81) scale(.55)"/><text x="482" y="32.51" class="main">Human reports one bug in</text><text x="482" y="55.51" class="main">a private thread</text></g>
+    <g class="blue"><rect class="node" x="368" y="121.01" width="186" height="68" rx="14"/><circle class="well" cx="399" cy="155.01" r="20"/><use xlink:href="#i-stack" transform="translate(385.8,141.81) scale(.55)"/><text x="482" y="161.01" class="main">Switch room</text></g>
+    <g class="blue"><rect class="node" x="0" y="238.01" width="286" height="68" rx="14"/><circle class="well" cx="31" cy="272.01" r="20"/><use xlink:href="#i-branch" transform="translate(17.8,258.81) scale(.55)"/><text x="164" y="278.01" class="main">claude-fixer: checkout A</text></g>
+    <g class="violet"><rect class="node" x="166" y="355.01" width="270" height="76" rx="14"/><circle class="well" cx="197" cy="393.01" r="20"/><use xlink:href="#i-tune" transform="translate(183.8,379.81) scale(.55)"/><text x="322" y="387.51" class="main">Reproduce, regression</text><text x="322" y="410.51" class="main">test, fix, test</text></g>
+    <g class="blue"><rect class="node" x="231.5" y="476.01" width="299" height="76" rx="14"/><circle class="well" cx="262.5" cy="514.01" r="20"/><use xlink:href="#i-branch" transform="translate(249.3,500.81) scale(.55)"/><text x="402" y="508.51" class="main">Branch SHA and evidence</text><text x="402" y="531.51" class="main">in same thread</text></g>
+    <g class="violet"><rect class="node" x="272" y="597.02" width="298" height="76" rx="14"/><circle class="well" cx="303" cy="635.02" r="20"/><use xlink:href="#i-eye" transform="translate(289.8,621.82) scale(.55)"/><text x="442" y="629.52" class="main">codex-reviewer: checkout</text><text x="442" y="652.52" class="main">B</text></g>
+    <g class="green"><rect class="node" x="373.5" y="718.02" width="285" height="76" rx="14"/><circle class="well" cx="404.5" cy="756.02" r="20"/><use xlink:href="#i-pen" transform="translate(391.3,742.82) scale(.55)"/><text x="537" y="750.52" class="main">Review and test without</text><text x="537" y="773.52" class="main">edits</text></g>
+    <g class="violet"><rect class="node" x="312.5" y="234.01" width="297" height="76" rx="14"/><circle class="well" cx="343.5" cy="272.01" r="20"/><use xlink:href="#i-shield" transform="translate(330.3,258.81) scale(.55)"/><text x="482" y="266.51" class="main">Human local preview and</text><text x="482" y="289.51" class="main">release approval</text></g>
+    <g class="ink"><rect class="node" x="645" y="4.01" width="146" height="68" rx="14"/><circle class="well" cx="676" cy="38.01" r="20"/><use xlink:href="#i-code" transform="translate(662.8,24.81) scale(.55)"/><text x="739" y="44.01" class="main">CLI</text></g>
+    <g class="green"><rect class="node" x="706.5" y="121.01" width="283" height="68" rx="14"/><circle class="well" cx="737.5" cy="155.01" r="20"/><use xlink:href="#i-check" transform="translate(724.3,141.81) scale(.55)"/><text x="869" y="161.01" class="main">Shared pagination logic</text></g>
+    <g class="ink"><rect class="node" x="818.5" y="0.01" width="309" height="76" rx="14"/><circle class="well" cx="849.5" cy="38.01" r="20"/><use xlink:href="#i-bars" transform="translate(836.3,24.81) scale(.55)"/><text x="994" y="32.51" class="main">Local dashboard and JSON</text><text x="994" y="55.51" class="main">API</text></g>
+  </g>
+</svg>
